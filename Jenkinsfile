@@ -1,5 +1,4 @@
-// Needs python3 on the Jenkins machine (see jenkins/Dockerfile) and a
-// "Secret file" credential with the ID agile-bot-env holding your .env file.
+
 pipeline {
     agent any
     options { disableConcurrentBuilds() }
@@ -25,7 +24,9 @@ pipeline {
                     expression { return params.POST_NOW }
                 }
             }
-            environment { NETCONF_HOST = 'host.docker.internal' }
+            environment { 
+                NETCONF_HOST = 'r1'
+                NETCONF_PORT = '830' }
             steps {
                 withCredentials([file(credentialsId: 'agile-bot-env', variable: 'ENV_FILE')]) {
                     sh '''
