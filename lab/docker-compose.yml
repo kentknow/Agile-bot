@@ -1,0 +1,11 @@
+# One simulated router (R1) that answers NETCONF requests.
+# Start: docker compose -f lab/docker-compose.yml up -d
+name: devnet-lab
+services:
+  r1:
+    image: ghcr.io/notconf/notconf:latest
+    container_name: r1
+    ports:
+      - "127.0.0.1:1830:830"   # reachable only from this computer
+    volumes:
+      - ./yang:/yang-modules:ro

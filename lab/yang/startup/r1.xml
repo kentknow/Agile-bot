@@ -1,0 +1,13 @@
+<router xmlns="urn:devnet-group3:lab">
+  <hostname>R1</hostname>
+  <port>
+    <name>ge1</name>
+    <purpose>Link to the team LAN</purpose>
+    <enabled>true</enabled>
+  </port>
+  <port>
+    <name>ge2</name>
+    <purpose>Link to the test network</purpose>
+    <enabled>true</enabled>
+  </port>
+</router>

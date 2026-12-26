@@ -25,6 +25,7 @@ pipeline {
                     expression { return params.POST_NOW }
                 }
             }
+            environment { NETCONF_HOST = 'host.docker.internal' }
             steps {
                 withCredentials([file(credentialsId: 'agile-bot-env', variable: 'ENV_FILE')]) {
                     sh '''

@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from unittest.mock import patch
 
 import bot
-from network_check import NS, parse_hostname
+from network_check import NS, parse_router, summarize
 
 NOW = datetime(2026, 1, 10, tzinfo=timezone.utc)
 
@@ -44,6 +44,16 @@ def test_webex_post(monkeypatch):
     assert post.call_args.kwargs["json"] == {"roomId": "r", "markdown": "hi"}
 
 
-def test_parse_hostname():
-    xml = f'<data><native xmlns="{NS}"><hostname>Cat8K</hostname></native></data>'
-    assert parse_hostname(xml) == "Cat8K"
+def test_router_status():
+    xml = (f'<data><router xmlns="{NS}"><hostname>R1</hostname>'
+           "<port><name>ge1</name><enabled>true</enabled></port>"
+           "<port><name>ge2</name><enabled>false</enabled></port>"
+           "</router></data>")
+    assert summarize(*parse_router(xml)) == (
+        "R1 reachable, 1 of 2 ports enabled (off: ge2)")
+
+
+def test_standup_survives_a_dead_router(monkeypatch):
+    monkeypatch.setenv("NETCONF_HOST", "127.0.0.1")
+    with patch("network_check.get_status", side_effect=OSError):
+        assert bot.device_status() == "device check failed (OSError)"

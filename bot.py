@@ -90,8 +90,8 @@ def device_status():
     if not os.getenv("NETCONF_HOST"):
         return None
     try:
-        from network_check import get_hostname
-        return f"{get_hostname()} is reachable over NETCONF"
+        from network_check import get_status
+        return get_status()
     except Exception as err:  # a lab outage must not stop the stand-up
         return f"device check failed ({type(err).__name__})"
 
