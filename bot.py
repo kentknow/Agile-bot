@@ -40,7 +40,7 @@ def get_backlog(board_id):
 
 
 def is_overdue(card, now):
-    if not card["due"] or card["done"]:
+    if not card["due"] or card["done"] or card["list"] == "Done":
         return False
     return datetime.fromisoformat(card["due"].replace("Z", "+00:00")) < now
 
