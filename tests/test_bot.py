@@ -57,3 +57,16 @@ def test_standup_survives_a_dead_router(monkeypatch):
     monkeypatch.setenv("NETCONF_HOST", "127.0.0.1")
     with patch("network_check.get_status", side_effect=OSError):
         assert bot.device_status() == "device check failed (OSError)"
+
+def test_progress_counts_done_list_and_ticked_cards():
+    cards = [card(list="Done"), card(done=True), card()]
+    assert bot.format_progress(cards) == (
+        "**Sprint progress:** 2 of 3 tasks done (67%)")
+
+
+def test_card_in_done_list_is_not_overdue():
+    assert not bot.is_overdue(card(due="2026-01-09T00:00:00.000Z", list="Done"), NOW)
+
+
+def test_standup_works_with_an_empty_board():
+    assert "Sprint progress" not in bot.format_standup([], NOW)

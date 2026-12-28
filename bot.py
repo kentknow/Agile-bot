@@ -39,10 +39,21 @@ def get_backlog(board_id):
             for lst in lists for c in lst["cards"]]
 
 
+def is_done(card):
+    """A card is finished if its box is ticked or it is in the Done list."""
+    return card["done"] or card["list"] == "Done"
+
+
 def is_overdue(card, now):
-    if not card["due"] or card["done"] or card["list"] == "Done":
+    if not card["due"] or is_done(card):
         return False
     return datetime.fromisoformat(card["due"].replace("Z", "+00:00")) < now
+
+
+def format_progress(cards):
+    done = sum(is_done(card) for card in cards)
+    percent = round(100 * done / len(cards))
+    return f"**Sprint progress:** {done} of {len(cards)} tasks done ({percent}%)"
 
 
 def format_standup(cards, now, device=None):
@@ -50,6 +61,8 @@ def format_standup(cards, now, device=None):
              "1. What did you finish yesterday?",
              "2. What will you do today?",
              "3. Is anything blocking you?"]
+    if cards:
+        lines += ["", format_progress(cards)]
     groups = {}
     for card in cards:
         groups.setdefault(card["list"], []).append(card)
